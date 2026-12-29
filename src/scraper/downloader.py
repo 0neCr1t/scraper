@@ -20,8 +20,6 @@ class DownloadStats:
 
 
 class ReplayDownloader:
-    """Descarga replays desde Pokémon Showdown."""
-
     BASE_URL = "https://replay.pokemonshowdown.com"
 
     def __init__(
@@ -41,14 +39,6 @@ class ReplayDownloader:
         self.timeout = timeout
 
     async def download(self, replay_id: str) -> str | None:
-        """Descarga un replay individual por su ID.
-
-        Args:
-            replay_id: ID del replay (ej: '2025-vgc-1234567890')
-
-        Returns:
-            Ruta al archivo descargado, o None si falla.
-        """
         path = self.output_dir / f"{replay_id}.log"
         if path.exists():
             logger.debug("Ya descargado: %s", replay_id)
@@ -98,15 +88,6 @@ class ReplayDownloader:
     async def download_many(
         self, replay_ids: list[str], *, stats: DownloadStats | None = None
     ) -> list[str]:
-        """Descarga múltiples replays en concurrente.
-
-        Args:
-            replay_ids: Lista de IDs de replays.
-            stats: Objeto opcional para recolectar estadísticas.
-
-        Returns:
-            Lista de rutas a los archivos descargados exitosamente.
-        """
         if stats is None:
             stats = DownloadStats()
         stats.total += len(replay_ids)
@@ -146,16 +127,6 @@ class ReplayDownloader:
         limit: int = 50,
         page: int = 1,
     ) -> list[str]:
-        """Busca replays por formato en Pokémon Showdown.
-
-        Args:
-            format: Formato a buscar (ej: 'gen9vgc2025recent').
-            limit: Número máximo de resultados por página.
-            page: Número de página.
-
-        Returns:
-            Lista de IDs de replays.
-        """
         url = f"{self.BASE_URL}/search.json"
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             resp = await client.get(
@@ -180,16 +151,6 @@ class ReplayDownloader:
         limit: int = 50,
         pages: int = 1,
     ) -> list[str]:
-        """Busca y descarga replays en un solo paso.
-
-        Args:
-            format: Formato a buscar.
-            limit: Resultados por página.
-            pages: Número de páginas a recorrer.
-
-        Returns:
-            Lista de rutas a los archivos descargados.
-        """
         all_ids: list[str] = []
         for p in range(1, pages + 1):
             ids = await self.search_replays(format=format, limit=limit, page=p)

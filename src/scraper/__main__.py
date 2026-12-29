@@ -28,28 +28,23 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    # process
     p_process = sub.add_parser("process", help="Procesar uno o más IDs de replay")
     p_process.add_argument("ids", nargs="+", help="IDs de replay")
     p_process.add_argument("--force", action="store_true", help="Reprocesar aunque ya exista")
 
-    # search
     p_search = sub.add_parser("search", help="Buscar replays por formato")
     p_search.add_argument("format", help="Formato (ej: gen9vgc2025recent)")
     p_search.add_argument("--limit", type=int, default=20, help="Máximo resultados")
 
-    # batch
     p_batch = sub.add_parser("batch", help="Buscar y procesar lotes de replays")
     p_batch.add_argument("format", help="Formato a buscar")
     p_batch.add_argument("--limit", type=int, default=10, help="Resultados por página")
     p_batch.add_argument("--pages", type=int, default=1, help="Número de páginas")
     p_batch.add_argument("--force", action="store_true", help="Reprocesar aunque ya exista")
 
-    # download (solo descargar, sin parsear)
     p_dl = sub.add_parser("download", help="Solo descargar logs de replay")
     p_dl.add_argument("ids", nargs="+", help="IDs de replay")
 
-    # summary
     sub.add_parser("summary", help="Mostrar resumen del dataset")
 
     return parser

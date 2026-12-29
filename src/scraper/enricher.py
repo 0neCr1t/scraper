@@ -71,12 +71,6 @@ def _default_targets(slot_count: int) -> list[str]:
 
 
 class StateEnricher:
-    """Enriquece estados de batalla con cálculos de daño.
-
-    Invoca el binario calc (0necrit-calc) como subproceso para obtener
-    rangos de daño, probabilidades de OHKO/2HKO, etc.
-    """
-
     def __init__(
         self,
         calc_binary: str | Path | None = None,
@@ -87,17 +81,6 @@ class StateEnricher:
         self.batch = batch
 
     async def enrich(self, state: GameState) -> GameState:
-        """Enriquece el estado con datos de daño.
-
-        Si available_moves está vacío, los genera desde los movimientos
-        conocidos de los Pokémon activos del ally.
-
-        Args:
-            state: Estado de batalla sin enriquecer.
-
-        Returns:
-            Estado con available_moves poblados con datos de daño.
-        """
         if not self.calc_binary or not self.calc_binary.exists():
             logger.debug("calc binary no disponible, saltando enriquecimiento")
             return state
@@ -125,11 +108,6 @@ class StateEnricher:
 
     @staticmethod
     def _build_available_moves(state: GameState) -> list[list[AvailableMove]]:
-        """Genera available_moves desde los Pokémon activos del ally.
-
-        Returns:
-            Lista por slot, cada slot con un AvailableMove por movimiento conocido.
-        """
         moves_by_slot: list[list[AvailableMove]] = []
         for slot, mon in enumerate(state.ally.active):
             known_moves: list[str] = []
@@ -154,7 +132,6 @@ class StateEnricher:
         return moves_by_slot
 
     def _build_requests(self, state: GameState) -> list[dict]:
-        """Construye la lista de requests para la calc."""
         requests: list[dict] = []
         for slot, slot_moves in enumerate(state.available_moves):
             if slot >= len(state.ally.active):
@@ -187,7 +164,6 @@ class StateEnricher:
                 return rivals[0]
 
     async def _call_calc_single(self, request: dict) -> dict | None:
-        """Invoca el binario calc para un solo request."""
         if not self.calc_binary:
             return None
         try:
@@ -210,7 +186,6 @@ class StateEnricher:
             return None
 
     async def _call_calc_batch(self, requests: list[dict]) -> list[dict | None]:
-        """Invoca el binario calc con todos los requests en un batch."""
         if not self.calc_binary or not requests:
             return [None] * len(requests)
 
@@ -252,7 +227,6 @@ class StateEnricher:
         results: list[dict | None],
         requests: list[dict],
     ) -> None:
-        """Aplica los resultados de la calc a los available_moves."""
         idx = 0
         for slot, slot_moves in enumerate(state.available_moves):
             if slot >= len(state.ally.active):
