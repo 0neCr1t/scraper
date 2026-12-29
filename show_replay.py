@@ -1,19 +1,18 @@
-"""Muestra el resultado del scraper para un replay en consola.
-
-Uso:
-    python show_replay.py <replay_id>
-    python show_replay.py data/replays/mi_replay.log
-"""
-
 import json
 import sys
 from pathlib import Path
 
 from src.scraper.parser import ReplayParser
 
+_USAGE = """Muestra el resultado del scraper para un replay en consola.
+
+Uso:
+    python show_replay.py <replay_id>
+    python show_replay.py data/replays/mi_replay.log
+"""
+
 
 def show_replay(source: str) -> None:
-    """Parsea y muestra un replay."""
     parser = ReplayParser()
 
     if source.endswith(".log") and Path(source).exists():
@@ -70,6 +69,6 @@ def show_replay(source: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print(__doc__)
+        print(_USAGE)
         sys.exit(1)
     show_replay(sys.argv[1])

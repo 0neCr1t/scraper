@@ -87,8 +87,6 @@ _HP_RE = re.compile(r"(\d+)/(\d+)(?:\s+(\w+))?")
 
 
 class ReplayParser:
-    """Parsea logs de batalla de Pokémon Showdown a GameState."""
-
     def parse_file(self, path: str | Path) -> list[GameState]:
         log = Path(path).read_text(encoding="utf-8")
         return self.parse_log(log)

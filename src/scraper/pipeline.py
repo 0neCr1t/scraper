@@ -26,8 +26,6 @@ class PipelineStats:
 
 
 class Pipeline:
-    """Orquesta el flujo completo: download → parse → enrich → store."""
-
     def __init__(
         self,
         *,
@@ -55,16 +53,6 @@ class Pipeline:
         force: bool = False,
         stats: PipelineStats | None = None,
     ) -> list[TrainingSample]:
-        """Procesa un replay completo.
-
-        Args:
-            replay_id: ID del replay en Pokémon Showdown.
-            force: Si True, reprocesa aunque ya esté marcado como procesado.
-            stats: PipelineStats opcional para recolectar estadísticas.
-
-        Returns:
-            Lista de TrainingSample generados.
-        """
         if stats is None:
             stats = PipelineStats()
         stats.replays_found += 1
@@ -118,17 +106,6 @@ class Pipeline:
         pages: int = 1,
         force: bool = False,
     ) -> PipelineStats:
-        """Busca y procesa múltiples replays.
-
-        Args:
-            format: Formato a buscar.
-            limit: Resultados por página.
-            pages: Número de páginas.
-            force: Reprocesar aunque ya estén en processed.txt.
-
-        Returns:
-            PipelineStats con las estadísticas de la ejecución.
-        """
         stats = PipelineStats()
 
         replay_ids = await self.downloader.search_replays(
@@ -166,7 +143,6 @@ class Pipeline:
         *,
         force: bool = False,
     ) -> PipelineStats:
-        """Procesa una lista específica de IDs de replay."""
         stats = PipelineStats()
 
         sem = asyncio.Semaphore(self.downloader.max_concurrent)
@@ -180,7 +156,6 @@ class Pipeline:
         return stats
 
     def summary(self) -> dict:
-        """Resumen del estado actual del dataset."""
         ds_stats = self.storage.summary()
         return {
             "total_samples": ds_stats.total_samples,
